@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>박효영 | 정보통신과 주무관</title>
+  <style>
+    :root {
+      --navy:   #1a2e4a;
+      --navy2:  #243f63;
+      --gold:   #c9a84c;
+      --gold-l: #e8c96a;
+      --white:  #ffffff;
+      --gray1:  #f4f6f9;
+      --gray2:  #e2e8f0;
+      --gray3:  #8898aa;
+      --text:   #1e2d3d;
+      --radius: 16px;
+      --shadow: 0 8px 40px rgba(26,46,74,.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', sans-serif;
+      background: linear-gradient(135deg, #0f1f33 0%, #1a3a5c 50%, #243f63 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    /* ── 배경 장식 원 ── */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    body::before {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(201,168,76,.12) 0%, transparent 70%);
+      top: -120px; right: -120px;
+    }
+    body::after {
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(255,255,255,.05) 0%, transparent 70%);
+      bottom: -80px; left: -80px;
+    }
+
+    /* ── 카드 ── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      max-width: 860px;
+      width: 100%;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .card.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── 상단 헤더 배너 ── */
+    .banner {
+      background: linear-gradient(120deg, var(--navy) 0%, var(--navy2) 100%);
+      padding: 48px 48px 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 36px;
+    }
+
+    /* 프로필 아바타 */
+    .avatar-wrap {
+      flex-shrink: 0;
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      overflow: hidden;
+      background: #e8edf3;
+      margin-bottom: -32px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.3);
+    }
+    .avatar-wrap svg { width: 100%; height: 100%; }
+
+    .banner-info { padding-bottom: 40px; color: var(--white); }
+    .banner-info .dept {
+      font-size: .78rem;
+      letter-spacing: .12em;
+      color: var(--gold-l);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .banner-info h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+    }
+    .banner-info .title-badge {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(201,168,76,.22);
+      border: 1px solid var(--gold);
+      color: var(--gold-l);
+      font-size: .78rem;
+      letter-spacing: .08em;
+      padding: 3px 12px;
+      border-radius: 20px;
+    }
+
+    /* ── 본문 ── */
+    .body { padding: 56px 48px 40px; }
+
+    /* 한줄소개 */
+    .tagline {
+      font-size: 1.05rem;
+      color: var(--navy2);
+      font-style: italic;
+      border-left: 3px solid var(--gold);
+      padding-left: 16px;
+      margin-bottom: 40px;
+      line-height: 1.7;
+      opacity: 0;
+      transform: translateX(-12px);
+      transition: opacity .6s .3s ease, transform .6s .3s ease;
+    }
+    .tagline.visible { opacity: 1; transform: translateX(0); }
+
+    /* 섹션 타이틀 */
+    .section-title {
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      color: var(--gray3);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    /* 업무소개 카드 그리드 */
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .work-item {
+      background: var(--gray1);
+      border-radius: 12px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .5s ease, transform .5s ease, box-shadow .2s;
+    }
+    .work-item.visible { opacity: 1; transform: translateY(0); }
+    .work-item:hover { box-shadow: 0 4px 20px rgba(26,46,74,.12); }
+    .work-item .icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .work-item .icon svg { width: 22px; height: 22px; }
+    .work-item h3 { font-size: .88rem; font-weight: 700; color: var(--text); }
+    .work-item p  { font-size: .78rem; color: var(--gray3); line-height: 1.6; }
+
+    /* 구분선 */
+    .divider {
+      height: 1px;
+      background: var(--gray2);
+      margin-bottom: 32px;
+    }
+
+    /* 연락처 */
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .5s .1s ease, transform .5s .1s ease;
+    }
+    .contact-row.visible { opacity: 1; transform: translateY(0); }
+    .contact-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .contact-icon svg { width: 20px; height: 20px; }
+    .contact-info .label { font-size: .7rem; color: var(--gray3); letter-spacing: .06em; margin-bottom: 2px; }
+    .contact-info a {
+      font-size: 1rem; font-weight: 600; color: var(--navy2);
+      text-decoration: none; transition: color .2s;
+    }
+    .contact-info a:hover { color: var(--gold); }
+
+    /* ── 푸터 ── */
+    footer {
+      background: var(--gray1);
+      border-top: 1px solid var(--gray2);
+      padding: 16px 48px;
+      font-size: .72rem;
+      color: var(--gray3);
+      text-align: right;
+    }
+
+    /* 업무 카드 클릭 커서 */
+    .work-item {
+      cursor: pointer;
+      position: relative;
+    }
+    .work-item .click-hint {
+      font-size: .68rem;
+      color: var(--gold);
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .work-item .click-hint::before {
+      content: '';
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-right: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+      transform: rotate(-45deg);
+    }
+    .work-item:hover { box-shadow: 0 6px 24px rgba(26,46,74,.18); transform: translateY(-2px) !important; }
+
+    /* ── 모달 오버레이 ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,20,40,.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+      max-width: 520px;
+      width: 100%;
+      transform: translateY(20px) scale(.97);
+      transition: transform .3s ease;
+      overflow: hidden;
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+    .modal-header {
+      background: linear-gradient(120deg, var(--navy) 0%, var(--navy2) 100%);
+      padding: 28px 32px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .modal-header .m-icon {
+      width: 48px; height: 48px; flex-shrink: 0;
+      border-radius: 12px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(201,168,76,.4);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-header .m-icon svg { width: 24px; height: 24px; }
+    .modal-header h2 { color: var(--white); font-size: 1.1rem; font-weight: 700; padding-top: 6px; }
+    .modal-close {
+      margin-left: auto;
+      background: none; border: none;
+      color: rgba(255,255,255,.6);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      transition: color .2s;
+    }
+    .modal-close:hover { color: var(--white); }
+
+    .modal-body { padding: 28px 32px 32px; }
+    .modal-body .summary {
+      font-size: .9rem;
+      color: var(--navy2);
+      font-weight: 600;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+    .modal-body ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-body ul li {
+      display: flex;
+      gap: 10px;
+      font-size: .83rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .modal-body ul li::before {
+      content: '';
+      display: block;
+      flex-shrink: 0;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      margin-top: 7px;
+    }
+    .modal-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .modal-tag {
+      font-size: .72rem;
+      background: var(--gray1);
+      color: var(--navy2);
+      border: 1px solid var(--gray2);
+      border-radius: 20px;
+      padding: 3px 12px;
+    }
+
+    /* ── 반응형 ── */
+    @media (max-width: 600px) {
+      .banner { flex-direction: column; align-items: center; padding: 36px 28px 0; gap: 20px; }
+      .banner-info { padding-bottom: 28px; text-align: center; }
+      .avatar-wrap { margin-bottom: -24px; width: 110px; height: 110px; }
+      .body { padding: 44px 28px 32px; }
+      footer { padding: 14px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="card">
+
+  <!-- 상단 배너 -->
+  <div class="banner">
+    <div class="avatar-wrap">
+      <!-- 인라인 SVG 아바타 (여성 공무원 스타일) -->
+      <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+        <!-- 배경 -->
+        <rect width="140" height="140" fill="#dce4ef"/>
+        <!-- 몸통 (정장) -->
+        <ellipse cx="70" cy="145" rx="52" ry="38" fill="#1a2e4a"/>
+        <!-- 셔츠/블라우스 -->
+        <ellipse cx="70" cy="138" rx="30" ry="24" fill="#ffffff"/>
+        <!-- 넥타이/스카프 포인트 -->
+        <polygon points="70,118 66,130 70,135 74,130" fill="#c9a84c"/>
+        <!-- 목 -->
+        <rect x="62" y="100" width="16" height="18" rx="7" fill="#f5cba7"/>
+        <!-- 얼굴 -->
+        <ellipse cx="70" cy="90" rx="28" ry="31" fill="#f5cba7"/>
+        <!-- 눈썹 -->
+        <path d="M57 78 Q62 74 67 77" stroke="#5c3d1e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M73 77 Q78 74 83 78" stroke="#5c3d1e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <!-- 눈 -->
+        <ellipse cx="63" cy="83" rx="4.5" ry="4.5" fill="#ffffff"/>
+        <ellipse cx="77" cy="83" rx="4.5" ry="4.5" fill="#ffffff"/>
+        <ellipse cx="63" cy="83" rx="3" ry="3" fill="#3d2b1a"/>
+        <ellipse cx="77" cy="83" rx="3" ry="3" fill="#3d2b1a"/>
+        <circle cx="64.2" cy="81.8" r="1" fill="#ffffff"/>
+        <circle cx="78.2" cy="81.8" r="1" fill="#ffffff"/>
+        <!-- 코 -->
+        <path d="M70 88 Q67 93 70 95 Q73 93 70 88" fill="#e8b48a" stroke="none"/>
+        <!-- 입 -->
+        <path d="M63 101 Q70 106 77 101" stroke="#c0766a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <!-- 볼터치 -->
+        <ellipse cx="56" cy="94" rx="6" ry="4" fill="#f0a0a0" opacity=".35"/>
+        <ellipse cx="84" cy="94" rx="6" ry="4" fill="#f0a0a0" opacity=".35"/>
+        <!-- 머리카락 -->
+        <ellipse cx="70" cy="68" rx="29" ry="24" fill="#2c1a0e"/>
+        <ellipse cx="44" cy="82" rx="10" ry="20" fill="#2c1a0e"/>
+        <ellipse cx="96" cy="82" rx="10" ry="20" fill="#2c1a0e"/>
+        <rect x="41" y="62" width="58" height="14" rx="4" fill="#2c1a0e"/>
+      </svg>
+    </div>
+
+    <div class="banner-info">
+      <div class="dept">정보통신과</div>
+      <h1>박효영</h1>
+      <span class="title-badge">주무관</span>
+    </div>
+  </div>
+
+  <!-- 본문 -->
+  <div class="body">
+
+    <p class="tagline" id="tagline">
+      "AI와 함께 더 스마트한 행정을 만들어갑니다."
+    </p>
+
+    <!-- 업무소개 -->
+    <div class="section-title">업무 소개</div>
+    <div class="work-grid">
+
+      <div class="work-item" data-delay="0" data-modal="ai-platform">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="3" stroke="#c9a84c" stroke-width="2"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>AI 플랫폼 도입</h3>
+        <p>행정 업무 효율화를 위한 AI 플랫폼 검토 및 도입 추진</p>
+        <span class="click-hint">자세히 보기</span>
+      </div>
+
+      <div class="work-item" data-delay="100" data-modal="ai-edu">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3L2 8l10 5 10-5-10-5z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M6 10.5V17c0 0 2 3 6 3s6-3 6-3v-6.5" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22 8v6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>AI 역량 교육</h3>
+        <p>직원 대상 AI 활용 역량 강화 교육 프로그램 기획 및 운영</p>
+        <span class="click-hint">자세히 보기</span>
+      </div>
+
+      <div class="work-item" data-delay="200" data-modal="smart-admin">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" fill="none"/>
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#c9a84c" stroke-width=".8" stroke-linejoin="round" fill="rgba(201,168,76,.15)"/>
+          </svg>
+        </div>
+        <h3>스마트 행정 혁신</h3>
+        <p>디지털 전환을 통한 행정 서비스 품질 향상 및 업무 혁신</p>
+        <span class="click-hint">자세히 보기</span>
+      </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 연락처 -->
+    <div class="section-title">연락처</div>
+    <div class="contact-list" style="display:flex; flex-wrap:wrap; gap:24px;">
+      <div class="contact-row" id="contact">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.01 21 3 13.99 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"
+              fill="#c9a84c"/>
+          </svg>
+        </div>
+        <div class="contact-info">
+          <div class="label">전화번호</div>
+          <a href="tel:0313101234">031-310-1234</a>
+        </div>
+      </div>
+
+      <div class="contact-row" id="contact-email" data-delay="100">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="4" width="20" height="16" rx="2" stroke="#ffffff" stroke-width="2"/>
+            <path d="M2 8l10 7 10-7" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="contact-info">
+          <div class="label">이메일</div>
+          <a href="mailto:a12345@gmail.com">a12345@gmail.com</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 푸터 -->
+  <footer>정보통신과 &nbsp;|&nbsp; 박효영 주무관</footer>
+
+</div>
+
+<!-- 모달 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="m-icon" id="modalIcon"></div>
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" id="modalClose">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <p class="summary" id="modalSummary"></p>
+      <ul id="modalList"></ul>
+      <div class="modal-tag-row" id="modalTags"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* 카드 등장 */
+  const card = document.getElementById('card');
+  requestAnimationFrame(() => {
+    setTimeout(() => card.classList.add('visible'), 80);
+  });
+
+  /* 스크롤/뷰 진입 애니메이션 */
+  const targets = [
+    { el: document.getElementById('tagline'), delay: 0 },
+    ...Array.from(document.querySelectorAll('.work-item')).map((el, i) => ({
+      el, delay: parseInt(el.dataset.delay || 0)
+    })),
+    { el: document.getElementById('contact'), delay: 0 },
+    { el: document.getElementById('contact-email'), delay: 100 },
+  ];
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const delay = parseInt(entry.target.dataset.delay || 0);
+      setTimeout(() => entry.target.classList.add('visible'), delay);
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+
+  targets.forEach(({ el }) => { if (el) io.observe(el); });
+
+  /* ── 모달 데이터 ── */
+  const MODAL_DATA = {
+    'ai-platform': {
+      iconHTML: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="3" stroke="#c9a84c" stroke-width="2"/>
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>`,
+      title: 'AI 플랫폼 도입',
+      summary: '행정 업무 전반의 디지털 전환을 위해 AI 플랫폼의 도입 타당성을 검토하고, 부서별 수요를 분석하여 최적의 솔루션을 선정·운영합니다.',
+      items: [
+        '부서별 업무 현황 분석 및 AI 적용 가능 영역 발굴',
+        '시중 AI 플랫폼(문서요약, 민원 응대, 데이터 분석 등) 비교 평가',
+        '파일럿 테스트 운영 및 현업 피드백 수렴',
+        '보안·개인정보 요건을 충족하는 공공 AI 환경 구축',
+        '도입 후 활용률 모니터링 및 지속적 성능 개선',
+      ],
+      tags: ['AI 도입', '행정 자동화', '플랫폼 평가', '파일럿', '공공 AI'],
+    },
+    'ai-edu': {
+      iconHTML: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3L2 8l10 5 10-5-10-5z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M6 10.5V17c0 0 2 3 6 3s6-3 6-3v-6.5" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
+        <path d="M22 8v6" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      </svg>`,
+      title: 'AI 역량 교육',
+      summary: '전 직원이 AI 도구를 실무에 자신 있게 활용할 수 있도록 직급·직군별 맞춤형 교육 프로그램을 기획하고 운영합니다.',
+      items: [
+        '직급별 AI 리터러시 수준 진단 및 맞춤 커리큘럼 설계',
+        '생성형 AI(ChatGPT, Copilot 등) 실무 활용 워크숍 운영',
+        '사례 중심 실습 교육 — 문서 작성, 데이터 정리, 보고서 요약',
+        '내부 AI 활용 우수 사례 공유회 및 멘토링 프로그램 운영',
+        '교육 효과 측정 지표 수립 및 분기별 성과 보고',
+      ],
+      tags: ['AI 리터러시', '맞춤 교육', '워크숍', '역량 강화', '사례 공유'],
+    },
+    'smart-admin': {
+      iconHTML: `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" fill="none"/>
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#c9a84c" stroke-width=".8" stroke-linejoin="round" fill="rgba(201,168,76,.15)"/>
+      </svg>`,
+      title: '스마트 행정 혁신',
+      summary: '디지털 기술을 활용해 반복적·비효율적 행정 업무를 개선하고, 주민에게 더 빠르고 정확한 서비스를 제공하는 행정 혁신을 추진합니다.',
+      items: [
+        '부서별 반복 업무 프로세스 재설계 및 RPA(로봇 자동화) 도입',
+        '온라인 민원 처리 시스템 고도화 및 응답 시간 단축',
+        '데이터 기반 의사결정 지원을 위한 대시보드 구축',
+        '내부 문서 디지털화 및 지식관리 시스템 운영',
+        '스마트 행정 추진 실적 정기 점검 및 개선 과제 발굴',
+      ],
+      tags: ['RPA', '민원 서비스', '데이터 행정', '프로세스 혁신', '디지털 전환'],
+    },
+  };
+
+  /* ── 모달 동작 ── */
+  const overlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalIcon  = document.getElementById('modalIcon');
+  const modalSummary = document.getElementById('modalSummary');
+  const modalList  = document.getElementById('modalList');
+  const modalTags  = document.getElementById('modalTags');
+
+  function openModal(key) {
+    const d = MODAL_DATA[key];
+    if (!d) return;
+    modalIcon.innerHTML = d.iconHTML;
+    modalTitle.textContent = d.title;
+    modalSummary.textContent = d.summary;
+    modalList.innerHTML = d.items.map(t => `<li>${t}</li>`).join('');
+    modalTags.innerHTML = d.tags.map(t => `<span class="modal-tag">${t}</span>`).join('');
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.work-item[data-modal]').forEach(el => {
+    el.addEventListener('click', () => openModal(el.dataset.modal));
+  });
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
